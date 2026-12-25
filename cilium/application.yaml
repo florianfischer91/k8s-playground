@@ -38,6 +38,9 @@ spec:
           loadbalancerMode: dedicated
         gatewayAPI:
           enabled: true
+  - repoURL: https://github.com/florianfischer91/k8s-playground.git
+    targetRevision: HEAD
+    path: cilium-gateway
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system
