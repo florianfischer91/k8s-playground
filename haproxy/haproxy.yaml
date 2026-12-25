@@ -64,7 +64,7 @@ kind: Service
 metadata:
   name: pve-api
   annotations:
-    lbipam.cilium.io/ips: "10.10.10.53"
+    lbipam.cilium.io/ips: "10.10.10.54"
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
