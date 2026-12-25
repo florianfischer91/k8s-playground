@@ -1,0 +1,89 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jenkins
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jenkins.io
+    chart: jenkins
+    targetRevision: 5.15.26
+    helm:
+      valuesObject:
+        controller:
+          jenkinsUrl: "https://jenkins.app.internal"
+          javaOpts: "-Djavax.net.ssl.trustStore=/truststore/cacerts -Djavax.net.ssl.trustStorePassword=changeit"
+          customInitContainers:
+            - name: build-truststore
+              image: jenkins/jenkins:lts-jdk21
+              command:
+                - sh
+                - -c
+                - |
+                  cp $JAVA_HOME/lib/security/cacerts /truststore/cacerts
+                  chmod u+w /truststore/cacerts
+                  keytool -importcert -noprompt -alias authentik \
+                    -file /certs/authentik.crt \
+                    -keystore /truststore/cacerts -storepass changeit
+              volumeMounts:
+                - name: truststore
+                  mountPath: /truststore
+                - name: authentik-ca
+                  mountPath: /certs
+          httpRoute:
+            enabled: true
+            parentRefs:
+              - name: gateway-api
+                namespace: kube-system
+                sectionName: https
+            hostnames:
+              - jenkins.app.internal
+          ingress:
+            enabled: false
+          JCasC:
+            securityRealm: |
+              oic:
+                clientId: "${readFile:/mnt/openbao/clientId}"
+                clientSecret: "${readFile:/mnt/openbao/clientSecret}"
+                serverConfiguration:
+                  wellKnown:
+                    wellKnownOpenIDConfigurationUrl: https://authentik.local/application/o/jenkins/.well-known/openid-configuration
+                    scopesOverride: openid profile email
+                userNameField: "preferred_username"
+                emailFieldName: "email"
+                fullNameFieldName: "name"
+                groupIdStrategy: "caseSensitive"
+                groupsFieldName: "groups"
+                logoutFromOpenidProvider: true
+                postLogoutRedirectUrl: https://jenkins.app.internal/OicLogout
+                properties:
+                  - escapeHatch:
+                      group: "administrator"
+                      secret: "${readFile:/mnt/openbao/escapeHatchSecret}"
+                      username: "${readFile:/mnt/openbao/escapeHatchUsername}"
+                  - "pkce"
+        persistence:
+          volumes:
+            - name: truststore
+              emptyDir: {}
+            - name: authentik-ca
+              configMap:
+                name: authentik-ca
+            - name: openbao-oidc
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: jenkins-secrets
+          mounts:
+            - name: truststore
+              mountPath: /truststore
+            - name: openbao-oidc
+              mountPath: /mnt/open
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: jenkins
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
