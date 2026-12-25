@@ -5,8 +5,8 @@ metadata:
   namespace: argocd
 spec:
   project: default
-  source:
-    repoURL: https://charts.jenkins.io
+  sources:
+  - repoURL: https://charts.jenkins.io
     chart: jenkins
     targetRevision: 5.15.26
     helm:
@@ -81,6 +81,9 @@ spec:
               mountPath: /truststore
             - name: openbao-oidc
               mountPath: /mnt/open
+  - repoURL: https://github.com/florianfischer91/k8s-playground.git
+    targetRevision: HEAD
+    path: jenkins
   destination:
     server: https://kubernetes.default.svc
     namespace: jenkins
