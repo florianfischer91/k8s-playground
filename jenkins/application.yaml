@@ -6,9 +6,9 @@ metadata:
 spec:
   project: default
   sources:
-  - repoURL: https://charts.jenkins.io
-    chart: jenkins
+  - repoURL: oci://ghcr.io/jenkinsci/helm-charts/jenkins
     targetRevision: 5.15.26
+    path: .
     helm:
       valuesObject:
         controller:
