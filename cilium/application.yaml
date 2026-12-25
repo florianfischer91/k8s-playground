@@ -41,6 +41,9 @@ spec:
   - repoURL: https://github.com/florianfischer91/k8s-playground.git
     targetRevision: HEAD
     path: cilium-gateway
+  - repoURL: https://github.com/florianfischer91/k8s-playground.git
+    targetRevision: HEAD
+    path: hubble
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system
