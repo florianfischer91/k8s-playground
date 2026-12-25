@@ -1,14 +1,3 @@
-# apiVersion: cert-manager.io/v1
-# kind: Certificate
-# metadata:
-#   name: pve-api-tls
-# spec:
-#   secretName: pve-api-tls
-#   dnsNames:
-#     - pve.example.com
-#   issuerRef:
-#     name: your-issuer          # ClusterIssuer or Issuer
-#     kind: ClusterIssuer
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -46,8 +35,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: haproxy-pve
-  # annotations:
-  #   reloader.stakater.com/auto: "true"   # only if you run Stakater Reloader
 spec:
   replicas: 2
   selector:
@@ -56,13 +43,6 @@ spec:
     metadata:
       labels: {app: haproxy-pve}
     spec:
-      # initContainers:
-      #   - name: build-pem
-      #     image: haproxy:3.0-alpine
-      #     command: ["sh", "-c", "cat /tls/tls.crt /tls/tls.key > /certs/pve.pem"]
-      #     volumeMounts:
-      #       - {name: tls, mountPath: /tls, readOnly: true}
-      #       - {name: certs, mountPath: /certs}
       containers:
         - name: haproxy
           image: haproxy:3.0-alpine

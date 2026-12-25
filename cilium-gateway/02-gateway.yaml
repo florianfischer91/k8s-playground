@@ -17,14 +17,15 @@ spec:
         namespaces:
           from: All  #or All or Selector
 
-    # - name: https
-    #   protocol: HTTPS
-    #   port: 443
-    #   tls:
-    #     mode: Terminate
-    #     certificateRefs:
-    #       - name: secret-tls
-    #         namespace: default
-    #   allowedRoutes:
-    #     namespaces:
-    #       from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      # hostname: "*.internal"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: wildcard-tls
+            namespace: kube-system
+      allowedRoutes:
+        namespaces:
+          from: All
