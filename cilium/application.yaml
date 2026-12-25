@@ -33,9 +33,6 @@ spec:
               type: ClusterIP
         l2announcements:
           enabled: true
-        ingressController:
-          enabled: true
-          loadbalancerMode: dedicated
         gatewayAPI:
           enabled: true
   - repoURL: https://github.com/florianfischer91/k8s-playground.git
