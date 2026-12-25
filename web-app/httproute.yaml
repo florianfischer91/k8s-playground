@@ -7,12 +7,12 @@ metadata:
 spec:
   parentRefs:
   - name: gateway-api
-    sectionName: http #allows us to bind to a specific listener in the Gateway
+    sectionName: https #allows us to bind to a specific listener in the Gateway
     kind: Gateway
     namespace: kube-system
 
   hostnames:
-  - web-app.internal
+  - web.app.internal
 
   rules:
   - backendRefs:
