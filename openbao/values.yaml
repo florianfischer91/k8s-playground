@@ -1,0 +1,17 @@
+server:
+  enabled: true
+  gateway:
+    httpRoute:
+      enabled: true
+      hosts:
+        - openbao.app.internal
+      parentRefs:
+        - name: gateway-api
+          sectionName: https
+          namespace: kube-system
+injector:
+  enabled: false
+csi:
+  enabled: true
+global:
+  namespace: openbao
